@@ -15,6 +15,7 @@ export type Field = {
   itemLabel?: string; // list: "Add <itemLabel>"
   min?: number;
   editor?: "menu" | "links"; // list: edit it with the menu editor (add, edit, delete, reorder; "menu" also has submenu items)
+  yt?: boolean; // video: the box also takes a YouTube link (the page must handle it: see ytId)
   spec?: string; // image/video/file: the size and format to upload, shown in a highlighted note beside the upload button
 };
 export type SectionDef = { key: string; title: string; page: string; help: string; fields: Field[]; data: Record<string, unknown> };
@@ -547,7 +548,7 @@ export const PROJECT_FIELDS: Field[] = [
   T("payback", "Payback period", "For example: 4 years."),
   { k: "summary", label: "About this project (optional)", type: "html", help: "Shown under the details. Use the toolbar for headings, bold, lists, links, tables and images." },
   TA("testimonialQuote", "Client testimonial: text (optional)", "What the client said. Use **text** for bold. Shown in the Client Testimonial part, next to the video or picture if there is one."),
-  { k: "testimonialVideo", label: "Client testimonial: video (optional)", type: "video", spec: "Video: MP4 (H.264) or WebM, up to 25 MB. Landscape 16:9 (1280 × 720 px) fits best.", help: "Shown in the Client Testimonial part of the project page; visitors press play to watch it in a larger player." },
+  { k: "testimonialVideo", label: "Client testimonial: video (optional)", type: "video", yt: true, spec: "Video: MP4 (H.264) or WebM, up to 25 MB. Landscape 16:9 (1280 × 720 px) fits best.", help: "Shown in the Client Testimonial part of the project page; visitors press play to watch it in a larger player." },
   { k: "testimonialImage", label: "Client testimonial: image (optional)", type: "image", spec: "Image size: 1280 × 720 px (16:9) for a video cover, or any picture of the client or the testimonial.", help: "With a video it is the video's cover; without a video it is shown on its own. Leave the text, the video and the image all empty to leave the Client Testimonial part out." },
   { k: "gallery", label: "Project gallery (up to 12 images)", type: "list", itemLabel: "image", max: 12, help: "A row of images under the main content that scrolls by itself; visitors can open each one larger.", fields: [{ k: "image", label: "Image", type: "image", spec: PROJECT_IMAGE_SPEC }] },
   NUM("co2", "Environmental benefits: CO₂ saved (tonnes)", "For example 0.66. Leave 0 to leave this one out; if all three are 0 the whole Environmental Benefits part is left out."),
@@ -596,7 +597,7 @@ export const TESTIMONIAL_FIELDS: Field[] = [
   SEL("visible", "Show on the website", ["Shown", "Hidden"], "Hidden testimonials are saved but not shown. You can also hide or show one from the Testimonials list."),
   TA("quote", "Testimonial", "Use **text** for bold. Optional when you add a video."),
   { k: "avatar", label: "Photo", type: "image", spec: "Image size: 400 × 400 px, a square. It is shown as a circle, so keep the face in the middle. JPG or WebP, ideally under 200 KB (up to 15 MB is accepted)." },
-  { k: "video", label: "Video (optional)", type: "video", spec: "Video: MP4 (H.264) or WebM, up to 25 MB. Landscape 16:9 (1280 × 720 px) fits the card best; a portrait phone video also works and is shown with black bars.", help: "Visitors press play on the card and the video opens in a larger player." },
+  { k: "video", label: "Video (optional)", type: "video", yt: true, spec: "Video: MP4 (H.264) or WebM, up to 25 MB. Landscape 16:9 (1280 × 720 px) fits the card best; a portrait phone video also works and is shown with black bars.", help: "Visitors press play on the card and the video opens in a larger player." },
   { k: "poster", label: "Video cover picture (optional)", type: "image", spec: "Image size: 1280 × 720 px (16:9). The picture shown on the card before the video plays.", help: "Leave it empty to show the first frame of the video." },
 ];
 

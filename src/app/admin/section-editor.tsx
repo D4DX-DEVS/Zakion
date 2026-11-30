@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import type { Field } from "@/lib/content";
 import { Icon, type IconName } from "./icons";
 import { maxUpload, maxUploadLabel } from "@/lib/upload";
+import { ytId } from "@/lib/youtube";
 import { fmtBytes } from "./format";
 import { MenuEditor, type LinkOption } from "./menu-editor";
 import { PickerDialog, SubmitButton } from "./ui";
@@ -19,6 +20,8 @@ const blank = (fields: Field[]): Obj =>
   Object.fromEntries(fields.map((f) => [f.k, f.type === "list" ? [] : f.type === "bool" ? false : f.type === "number" ? 0 : f.type === "select" ? f.options![0] : ""]));
 
 const isImg = (u: string) => /\.(png|jpe?g|webp|gif|avif|svg)(\?.*)?$/i.test(u);
+
+const YT_HINT = "Or paste a YouTube link (https://www.youtube.com/watch?v=… or https://youtu.be/…). The video then plays from YouTube and needs no upload.";
 
 function MediaField({ f, value, set, pick, upload }: { f: Field; value: string; set: (v: string) => void; pick: Pick; upload: Upload }) {
   const [busy, setBusy] = useState(false);
@@ -41,8 +44,9 @@ function MediaField({ f, value, set, pick, upload }: { f: Field; value: string; 
       {value && !isVideo && !isFile && <img className="mf-prev" src={value} alt="" />}
       {value && isFile && isImg(value) && <img className="mf-prev" src={value} alt="" />}
       {value && isFile && <a className="mf-file" href={value} target="_blank" rel="noreferrer"><Icon name="file" size={18} />{isImg(value) ? "Open the current image" : "Open the current file"}<span className="sr-only"> (opens in a new tab)</span></a>}
-      {value && isVideo && <video className="mf-prev" src={value} muted controls preload="metadata" />}
-      <input type="text" value={value} onChange={(e) => set(e.target.value)} placeholder={isVideo ? "/media/…mp4 (optional)" : isFile ? "/media/…pdf or /media/…jpg (optional)" : "/media/… or /zk/…"} aria-label={f.label} />
+      {value && isVideo && (f.yt && ytId(value) ? <iframe className="mf-prev" src={`https://www.youtube-nocookie.com/embed/${ytId(value)}`} title="YouTube video preview" allowFullScreen style={{ aspectRatio: "16 / 9", border: 0 }} /> : <video className="mf-prev" src={value} muted controls preload="metadata" />)}
+      <input type="text" value={value} onChange={(e) => set(e.target.value)} placeholder={isVideo ? (f.yt ? "/media/…mp4 or a YouTube link (optional)" : "/media/…mp4 (optional)") : isFile ? "/media/…pdf or /media/…jpg (optional)" : "/media/… or /zk/…"} aria-label={f.label} />
+      {f.yt && <p className="mf-spec"><Icon name="video" size={18} /><span>{YT_HINT}</span></p>}
       {f.spec && <p className="mf-spec"><Icon name={isVideo ? "video" : "image"} size={18} /><span>{f.spec}</span></p>}
       <div className="row">
         {!isVideo && !isFile && <button type="button" className="btn sec sm" onClick={() => pick(set)}><Icon name="image" size={16} />Choose from library</button>}

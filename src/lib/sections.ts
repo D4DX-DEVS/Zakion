@@ -2,6 +2,7 @@
 import { CATEGORIES, Content, type Faq, ICONS, parseFeatures, parseGallery, type Project, safeUrl, type System, type Testimonial } from "./content";
 import { richOrText } from "./html";
 import { ic, SPRITE } from "./sprite";
+import { ytEmbed, ytId, ytThumb } from "./youtube";
 import { NEON_HOUSE, PHOTO_FX } from "./neon-house";
 
 // ---- text helpers: every admin-entered string is escaped; ==x== (accent) and **x** (bold) are the only markup ----
@@ -12,6 +13,13 @@ const url = (u: unknown) => esc(safeUrl(u));
 const lines = (s: unknown) => String(s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 const img = (src: unknown, alt: string, w?: number, h?: number, cls = "") =>
   `<img${cls ? ` class="${cls}"` : ""} src="${url(src)}"${w ? ` width="${w}" height="${h}"` : ""} loading="lazy" decoding="async" alt="${esc(alt)}">`;
+
+// What a video testimonial button carries: the player address and the cover. A YouTube link plays in a YouTube frame and, without a cover
+// picture, uses YouTube's own thumbnail; an uploaded file plays in the video player and uses its first frame.
+const tcVideo = (video: string, cover: string, w: number, h: number) => {
+  const id = ytId(video);
+  return { src: id ? esc(ytEmbed(id)) : url(video), cover: cover ? img(cover, "", w, h) : id ? img(ytThumb(id), "", w, h) : `<video src="${url(video)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>` };
+};
 
 const head = (eyebrow: string, title: string, sub = "", cls = "") =>
   `<header class="zh-head zr ${cls}">${eyebrow ? `<span class="zh-eye">${rt(eyebrow)}</span>` : ""}<h2>${rt(title)}</h2>${sub ? `<p class="zh-sub">${rt(sub)}</p>` : ""}</header>`;
@@ -333,8 +341,9 @@ const projectDetail = (c: Content) => {
     row("Completion Date", p.completion) + row("Average Annual Unit Generation", p.generation) + row("Annual Energy Bill Savings", p.savings) + row("Payback Period", p.payback);
   // the client's testimonial: a video (opens in the player of the Testimonials block, TC_JS) and/or a picture, and/or written text; left out when none of them is added
   const tmVideo = safeUrl(p.testimonial_video), tmImage = safeUrl(p.testimonial_image), tmQuote = String(p.testimonial_quote ?? "").trim();
+  const tv = tcVideo(tmVideo, tmImage, 960, 540);
   const tmMedia = tmVideo
-    ? `<button type="button" class="zh-pd-tmv" data-tc-video="${url(tmVideo)}" data-tc-name="${esc(p.title)}" aria-label="Play the video testimonial from ${esc(p.title)}">${tmImage ? img(tmImage, "", 960, 540) : `<video src="${url(tmVideo)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`}<span class="zh-pd-play">${PLAY_MARK}</span></button>`
+    ? `<button type="button" class="zh-pd-tmv" data-tc-video="${tv.src}" data-tc-name="${esc(p.title)}" aria-label="Play the video testimonial from ${esc(p.title)}">${tv.cover}<span class="zh-pd-play">${PLAY_MARK}</span></button>`
     : tmImage ? img(tmImage, `Testimonial from ${p.title}`, 960, 640) : "";
   const testimonial = tmMedia || tmQuote
     ? `<h2 class="zh-pd-h">Client Testimonial</h2><figure class="zh-pd-tm${tmMedia && tmQuote ? " zh-pd-tm--both" : ""}">${tmMedia ? `<div class="zh-pd-tmm">${tmMedia}</div>` : ""}` +
@@ -424,8 +433,9 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 
 const testimonialCard = (t: Testimonial) => {
   const video = safeUrl(t.video), poster = safeUrl(t.poster), quote = String(t.quote ?? "").trim();
+  const tv = tcVideo(video, poster, 640, 360);
   const media = video
-    ? `<button type="button" class="zh-q-media" data-tc-video="${url(video)}" data-tc-name="${esc(t.name)}" aria-label="Play the video testimonial from ${esc(t.name)}">${poster ? img(poster, "", 640, 360) : `<video src="${url(video)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`}<span class="zh-q-play">${PLAY_MARK}</span></button>`
+    ? `<button type="button" class="zh-q-media" data-tc-video="${tv.src}" data-tc-name="${esc(t.name)}" aria-label="Play the video testimonial from ${esc(t.name)}">${tv.cover}<span class="zh-q-play">${PLAY_MARK}</span></button>`
     : "";
   const long = `${t.role}${t.company}`.length > 40; // a long job title and company wrap onto more lines: the block gets a little more room on top
   return `<figure class="zh-q${video ? " zh-q--vid" : ""}${long ? " zh-q--long" : ""}" id="testimonial-${t.id}"><div class="zh-q-in">${media}${quote ? `<blockquote>${rt(quote)}</blockquote>` : ""}</div><span class="zh-q-tail" aria-hidden="true"></span>` +
@@ -437,8 +447,8 @@ const testimonialCard = (t: Testimonial) => {
 // follows the cards and the position is moved back by one whole set as soon as it has scrolled into the copy. It stops while the pointer or the
 // keyboard is on it, while a video is open, while it is off screen, and for visitors who prefer reduced motion (the arrows and dots still work).
 const TC_JS = `<script>(function(){var d=document;
-function dlg(){var x=d.getElementById('zh-tc-dlg');if(x)return x;x=d.createElement('dialog');x.id='zh-tc-dlg';x.className='zh-vlb';x.innerHTML='<button type="button" class="zh-vlb-x" aria-label="Close">&times;</button><video controls playsinline></video>';d.body.appendChild(x);var v=x.querySelector('video');x.querySelector('.zh-vlb-x').onclick=function(){x.close()};x.addEventListener('click',function(e){if(e.target===x)x.close()});x.addEventListener('close',function(){v.pause();v.removeAttribute('src');v.load()});return x}
-if(!d.__zhTc){d.__zhTc=1;d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tc-video]');if(!b)return;var x=dlg(),v=x.querySelector('video');v.src=b.getAttribute('data-tc-video');x.setAttribute('aria-label','Video testimonial from '+(b.getAttribute('data-tc-name')||''));x.showModal();var p=v.play();if(p&&p.catch)p.catch(function(){})})}
+function dlg(){var x=d.getElementById('zh-tc-dlg');if(x)return x;x=d.createElement('dialog');x.id='zh-tc-dlg';x.className='zh-vlb';x.innerHTML='<button type="button" class="zh-vlb-x" aria-label="Close">&times;</button><video controls playsinline></video><iframe hidden allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video testimonial"></iframe>';d.body.appendChild(x);var v=x.querySelector('video'),f=x.querySelector('iframe');x.querySelector('.zh-vlb-x').onclick=function(){x.close()};x.addEventListener('click',function(e){if(e.target===x)x.close()});x.addEventListener('close',function(){v.pause();v.removeAttribute('src');v.load();f.removeAttribute('src')});return x}
+if(!d.__zhTc){d.__zhTc=1;d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tc-video]');if(!b)return;var x=dlg(),v=x.querySelector('video'),f=x.querySelector('iframe'),u=b.getAttribute('data-tc-video'),yt=u.indexOf('https://www.youtube-nocookie.com/embed/')===0;v.hidden=yt;f.hidden=!yt;x.setAttribute('aria-label','Video testimonial from '+(b.getAttribute('data-tc-name')||''));x.showModal();if(yt){f.src=u}else{v.src=u;var p=v.play();if(p&&p.catch)p.catch(function(){})}})}
 [].forEach.call(d.querySelectorAll('.zh-tcar:not([data-ready])'),function(car){
  car.setAttribute('data-ready','1');
  var tr=car.querySelector('.zh-ttrack'),orig=[].slice.call(tr.children),n=orig.length,prev=car.querySelector('.zh-tprev'),next=car.querySelector('.zh-tnext'),dots=car.querySelector('.zh-tdots'),clones=[];

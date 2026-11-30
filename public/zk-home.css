@@ -908,6 +908,8 @@
 /* the player a video opens in */
 dialog.zh-vlb{width:min(960px,94vw);max-height:92vh;padding:0;border:0;border-radius:16px;overflow:visible;background:transparent}
 dialog.zh-vlb::backdrop{background:rgba(5,15,35,.85)}
+dialog.zh-vlb iframe{display:block;width:100%;aspect-ratio:16/9;max-height:86vh;border:0;border-radius:16px;background:#000}
+dialog.zh-vlb [hidden]{display:none}
 dialog.zh-vlb video{display:block;width:100%;max-height:86vh;border-radius:16px;background:#000}
 dialog.zh-vlb .zh-vlb-x{position:absolute;right:-6px;top:-46px;display:grid;place-items:center;width:40px;height:40px;min-width:0;padding:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#0d2b5e!important;font:400 28px/1 sans-serif;cursor:pointer}
 dialog.zh-vlb .zh-vlb-x:hover{background:#fec142!important}
