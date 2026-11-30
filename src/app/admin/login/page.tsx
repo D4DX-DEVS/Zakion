@@ -22,7 +22,7 @@ export default function Login() {
           <h1>Sign in</h1>
           <p className="sub">Use your admin account to edit the website.</p>
           {st?.error && <p className="alert" role="alert">{st.error}</p>}
-          <label className="field"><span>Username</span><input type="text" name="user" defaultValue="admin" autoComplete="username" required /></label>
+          <label className="field"><span>Username</span><input type="text" name="user" defaultValue="Admin" autoComplete="username" required /></label>
           <label className="field">
             <span>Password</span>
             <span className="pw">

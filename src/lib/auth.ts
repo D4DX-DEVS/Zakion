@@ -30,7 +30,7 @@ async function passwordOk(pass: string, row: AuthRow | null) {
 
 export async function login(user: string, pass: string) {
   const row = await authRow();
-  const userOk = same(user, env().ADMIN_USER || "admin");
+  const userOk = same(user.trim().toLowerCase(), (env().ADMIN_USER || "admin").trim().toLowerCase()); // the username ignores capitals; the password does not
   const passOk = await passwordOk(pass, row);
   if (!(userOk && passOk)) return false;
   await startSession(row?.session_ver ?? 0);
