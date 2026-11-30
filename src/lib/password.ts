@@ -22,7 +22,7 @@ export function newRecoveryCode() {
 }
 export const normalizeCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-export const MIN_LENGTH = 12;
+export const MIN_LENGTH = 6;
 export function passwordProblem(p: string): string | null {
   if (p.length < MIN_LENGTH) return `Use at least ${MIN_LENGTH} characters`;
   if (new Set(p).size < 5) return "Use a more varied password";

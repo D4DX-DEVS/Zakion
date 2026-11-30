@@ -71,7 +71,7 @@ export function ChangePasswordForm({ firstTime }: { firstTime: boolean }) {
       </p>
       {st?.error && <p className="alert" role="alert">{st.error}</p>}
       <PasswordField name="current" label="Current password" autoComplete="current-password" />
-      <PasswordField name="next" label="New password" autoComplete="new-password" hint="At least 12 characters. A few random words with numbers works well." />
+      <PasswordField name="next" label="New password" autoComplete="new-password" hint="At least 6 characters. A few random words with numbers works well." />
       <PasswordField name="confirm" label="Confirm new password" autoComplete="new-password" />
       <SubmitButton pending="Changing…"><Icon name="lock" size={18} />Change password</SubmitButton>
     </form>
@@ -87,7 +87,7 @@ export function ForgotPasswordForm() {
       <p className="sub">Enter your recovery code and choose a new password.</p>
       {st?.error && <p className="alert" role="alert">{st.error}</p>}
       <label className="field"><span>Recovery code</span><input type="text" name="recovery" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} required autoFocus /></label>
-      <PasswordField name="next" label="New password" autoComplete="new-password" hint="At least 12 characters." />
+      <PasswordField name="next" label="New password" autoComplete="new-password" hint="At least 6 characters." />
       <PasswordField name="confirm" label="Confirm new password" autoComplete="new-password" />
       <SubmitButton pending="Resetting…">Reset password</SubmitButton>
       <p className="sub" style={{ margin: "18px 0 0" }}><a href="/admin/login">Back to sign in</a></p>

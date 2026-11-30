@@ -14,7 +14,7 @@ for (const c of codes) assert.match(c, /^([A-HJ-NP-Z2-9]{5}-){4}[A-HJ-NP-Z2-9]{5
 const c = [...codes][0];
 assert.equal(normalizeCode(c.toLowerCase().replaceAll("-", " ")), normalizeCode(c), "codes are typed in any case, with or without dashes");
 
-assert.equal(passwordProblem("short"), "Use at least 12 characters");
+assert.equal(passwordProblem("short"), "Use at least 6 characters");
 assert.ok(passwordProblem("aaaaaaaaaaaaaa"));
 assert.equal(passwordProblem("sun-river-4821-maple"), null);
 console.log("password helpers: all checks passed");
