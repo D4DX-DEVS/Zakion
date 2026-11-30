@@ -64,7 +64,7 @@ function document_(p: Page, body: string, c: Content, post?: Post, deck = false)
   return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${site.scrollAnimations ? MOTION_EARLY : ""}<title>${t}</title>` +
     (p.description ? `<meta name="description" content="${esc(p.description)}">` : "") +
     `<meta property="og:title" content="${t}">` + seoHead(p, post, isPlaceholder(body), sameAs.length ? sameAs : undefined) +
-    `${ICONS}${head}${PUBLIC_CSS}<link rel="stylesheet" href="/zk-deck.css?v=15">${FONT_HEAD}<link rel="stylesheet" href="/zk-wide.css?v=15">${p.path in PAGE_PLAN || p.path.startsWith("/projects/") || deck ? HOME_HEAD : ""}<link rel="stylesheet" href="/zk-footer.css?v=2"><link rel="stylesheet" href="/zk-motion.css?v=14"><link rel="stylesheet" href="/zk-menu.css?v=11">${siteHead(site)}</head>` +
+    `<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">${head}${PUBLIC_CSS}<link rel="stylesheet" href="/zk-deck.css?v=15">${FONT_HEAD}<link rel="stylesheet" href="/zk-wide.css?v=15">${p.path in PAGE_PLAN || p.path.startsWith("/projects/") || deck ? HOME_HEAD : ""}<link rel="stylesheet" href="/zk-footer.css?v=2"><link rel="stylesheet" href="/zk-motion.css?v=14"><link rel="stylesheet" href="/zk-menu.css?v=11">${siteHead(site)}</head>` +
     `<body class="${esc(p.body_class)}">${improveBody(swapFooter(noSmoothScroll(applyHeader(body, c, p.path)), c), post ? post.title : p.title.split(/ [–|] /)[0])}${site.scrollAnimations ? MOTION_JS : ""}${site.imageShine ? LIGHT_JS : ""}${noSmoothScroll(foot)}${FORM_JS}${site.backToTop ? BACK_TO_TOP : ""}${site.calcButton && p.path !== "/solar-calculator/" ? CALC_FLOAT : ""}<script src="/zk-deck.js?v=12" defer></script></body></html>`;
 }
 
@@ -79,10 +79,8 @@ async function published(): Promise<Post[]> {
   return r.results;
 }
 
-const ICONS = '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';
-
 function notFound() {
-  return html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${ICONS}<title>Page not found</title><meta name="robots" content="noindex"><body style="font-family:sans-serif;text-align:center;padding:12vh 1rem"><h1>404</h1><p>Page not found.</p><a href="/">Back to home</a>`, 404);
+  return html(`<!doctype html><meta charset="utf-8"><title>Page not found</title><meta name="robots" content="noindex"><body style="font-family:sans-serif;text-align:center;padding:12vh 1rem"><h1>404</h1><p>Page not found.</p><a href="/">Back to home</a>`, 404);
 }
 
 function postBody(tpl: string, p: Post) {
