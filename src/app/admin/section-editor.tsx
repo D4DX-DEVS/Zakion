@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import type { Field } from "@/lib/content";
 import { Icon, type IconName } from "./icons";
 import { maxUpload, maxUploadLabel } from "@/lib/upload";
-import { ytId } from "@/lib/youtube";
+import { ytId, ytShort } from "@/lib/youtube";
 import { fmtBytes } from "./format";
 import { MenuEditor, type LinkOption } from "./menu-editor";
 import { PickerDialog, SubmitButton } from "./ui";
@@ -44,7 +44,7 @@ function MediaField({ f, value, set, pick, upload }: { f: Field; value: string; 
       {value && !isVideo && !isFile && <img className="mf-prev" src={value} alt="" />}
       {value && isFile && isImg(value) && <img className="mf-prev" src={value} alt="" />}
       {value && isFile && <a className="mf-file" href={value} target="_blank" rel="noreferrer"><Icon name="file" size={18} />{isImg(value) ? "Open the current image" : "Open the current file"}<span className="sr-only"> (opens in a new tab)</span></a>}
-      {value && isVideo && (f.yt && ytId(value) ? <iframe className="mf-prev" src={`https://www.youtube-nocookie.com/embed/${ytId(value)}`} title="YouTube video preview" allowFullScreen style={{ aspectRatio: "16 / 9", border: 0 }} /> : <video className="mf-prev" src={value} muted controls preload="metadata" />)}
+      {value && isVideo && (f.yt && ytId(value) ? <iframe className="mf-prev" src={`https://www.youtube-nocookie.com/embed/${ytId(value)}`} title="YouTube video preview" allowFullScreen style={ytShort(value) ? { aspectRatio: "9 / 16", width: "min(100%, 240px)", border: 0 } : { aspectRatio: "16 / 9", border: 0 }} /> : <video className="mf-prev" src={value} muted controls preload="metadata" />)}
       <input type="text" value={value} onChange={(e) => set(e.target.value)} placeholder={isVideo ? (f.yt ? "/media/…mp4 or a YouTube link (optional)" : "/media/…mp4 (optional)") : isFile ? "/media/…pdf or /media/…jpg (optional)" : "/media/… or /zk/…"} aria-label={f.label} />
       {f.yt && <p className="mf-spec"><Icon name="video" size={18} /><span>{YT_HINT}</span></p>}
       {f.spec && <p className="mf-spec"><Icon name={isVideo ? "video" : "image"} size={18} /><span>{f.spec}</span></p>}
